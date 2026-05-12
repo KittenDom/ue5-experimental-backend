@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: pwd
+      MYSQL_DATABASE: db_inventory
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pwd
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_HOST: localhost
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+    command:
+      - "--bind-address=0.0.0.0"
+      - "--default-authentication-plugin=mysql_native_password"
+    ports:
+      - "3306:3306"
+    expose:
+      - 3306
+    networks:
+      - mysql-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: phpmyadmin_gui
+    restart: always
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: pwd
+      MYSQL_ROOT_PASSWORD: pwd
+    ports:
+      - "8080:80"
+    networks:
+      - mysql-network
+
+networks:
+  mysql-network:
+    driver: bridge
